@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Scam or Safe?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly site trainer: short, plain, a bit of game spirit
+   IDEA: your team phone buzzes; you decide, then the red flags light up
+   PICTURE: a phone screen showing the email, text, call or situation
+   COLOUR and TYPE: Everblue blue #0F5287 housing, orange #EF7A08 for actions; red for scam, green for safe; Montserrat + Source Sans 3
+   LAYOUT: slim score bar, the phone, two big buttons, then the reason */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0a1d30);--ink:light-dark(#10202f,#e9f0f6);--mute:light-dark(#4d6074,#a6b8ca);--card:light-dark(#fff,#10314f);--line:light-dark(#d5dee7,#ffffff22);--blue:#0F5287;--org:#EF7A08;--ok:#2e8a4f;--bad:#c63c32}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+header{background:var(--blue);color:#fff;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.wm{font:800 22px Montserrat,sans-serif;letter-spacing:.01em}.wm b{color:var(--org)}.wm small{font:600 15px "Source Sans 3",sans-serif;opacity:.85;margin-left:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{background:#ffffff1f;border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}.chip b{font-family:Montserrat,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px max(3vw,10px) 40px;display:grid;gap:12px}
+.phone{position:relative;background:#10202f;border-radius:28px;padding:12px;box-shadow:0 10px 30px #0003}
+.scr{background:#f7f9fb;color:#10202f;border-radius:18px;min-height:250px;padding:16px;display:grid;align-content:start;gap:10px;font-size:16px}
+.scr p{margin:0}
+.kind{justify-self:start;font:700 13px Montserrat,sans-serif;color:#fff;background:var(--blue);padding:3px 10px;border-radius:6px}
+.em .from{display:grid;gap:0;border-bottom:1px solid #d5dee7;padding-bottom:8px}.em .from b{font-size:17px}.em .from span{color:#4d6074;font-size:15px;overflow-wrap:anywhere}
+.em .subj{font-weight:700}
+.lnk{color:#1a5fb4;text-decoration:underline;overflow-wrap:anywhere}
+.att{justify-self:start;border:1px solid #c9d3dd;border-radius:8px;padding:6px 10px;font-size:15px;background:#fff}
+.sms .num{text-align:center;color:#4d6074;font-size:14px}.sms .bub{justify-self:start;max-width:88%;background:#e4e8ec;border-radius:18px 18px 18px 4px;padding:10px 14px;overflow-wrap:anywhere}
+.call{text-align:center;justify-items:center}.call .who{font:700 20px Montserrat,sans-serif}.call .sub{color:#4d6074;font-size:14px}
+.call .say{background:#fff;border:1px solid #d5dee7;border-radius:12px;padding:10px 14px;font-style:italic;text-align:left}
+.sit{font-size:18px;line-height:1.45}
+mark.f{background:transparent;color:inherit;border-radius:4px;transition:background .3s,box-shadow .3s}
+.shown mark.f{background:#ffd9d4;box-shadow:0 0 0 2px var(--bad)}
+.shown.safe mark.f{background:#d7efdf;box-shadow:0 0 0 2px var(--ok)}
+.stamp{position:absolute;right:20px;top:20px;padding:6px 14px;border-radius:10px;font:800 20px Montserrat,sans-serif;color:#fff;box-shadow:0 6px 18px #0006;transform:rotate(6deg);animation:pop .25s ease-out}
+.stamp.y{background:var(--ok)}.stamp.n{background:var(--bad)}
+@keyframes pop{from{transform:scale(.4) rotate(6deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}mark.f{transition:none}}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:56px;padding:10px 18px;border-radius:12px;border:0;background:var(--org);color:#fff;font:700 18px Montserrat,sans-serif;cursor:pointer}
+.btn.good{background:var(--ok)}.btn.badb{background:var(--bad)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:10px}
+.card p{margin:0}.mute{color:var(--mute)}
+.verdict{font:800 22px Montserrat,sans-serif}.verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#0a1d30d9;overflow:auto}.ov[hidden]{display:none}
+.ov .card{width:min(620px,100%)}
+.list{margin:0;padding-left:20px;display:grid;gap:4px}
+.big{font:800 clamp(44px,10vw,68px)/1 Montserrat,sans-serif;color:var(--org)}
+label.f{display:grid;gap:4px;font-weight:600}input[type=text]{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.misses{display:grid;gap:10px;max-height:40vh;overflow:auto;padding-right:4px}
+.misses div{border-left:4px solid var(--line);padding-left:10px}
+.keys{font-size:14px}
+kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.scs{display:flex;gap:8px;flex-wrap:wrap}.scs span{flex:1 1 140px;background:var(--blue);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px}.scs b{font-family:Montserrat,sans-serif;display:block;color:var(--org)}
+a{color:inherit}
+@media(max-width:600px){.wm small{display:none}.chip{font-size:14px}.keys{display:none}.btn{font-size:16px}}
+</style>
+</head><body>
+<header><span class="wm"><b>EVER</b>BLUE<small>Scam or Safe? · 06 Digital Security</small></span><div class="stats" id="stats"></div></header>
+<main>
+<div class="phone"><div class="scr" id="scr"></div><div id="stamp"></div></div>
+<div class="choose"><button class="btn badb" id="bBad">🚩 Scam or unsafe</button><button class="btn good" id="bGood">✓ Safe</button></div>
+<div class="card" id="info" aria-live="polite"><p class="mute">Stop. Check. Then make the call.</p></div>
+<p class="mute keys">Keyboard: <kbd>S</kbd> scam or unsafe, <kbd>F</kbd> safe (fine), <kbd>Enter</kbd> next.</p>
+</main>
+<div class="ov" id="ov" hidden><div class="card" id="oc" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SHARE="https://everblue-solar-ltd.systemhub.com/trainings/be577e23-3c88-4872-8a6e-11845675b985/8BKxzCVbUc4";
+/* f(x) wraps a red flag (or, on safe cards, the good habit) so it lights up after the answer */
+const f=x=>`<mark class="f">${x}</mark>`;
+
+/* Scenarios worded from the live page "06. Digital Security" (read 11 Dec 2026). s:1 = safe, s:0 = scam or unsafe. */
+const C=[
+{k:"Email",s:0,h:`<div class="from"><b>HSBC Customer Support</b><span>${f("4783@hotmail.com")}</span></div><p class="subj">Unusual activity on your account</p><p>We've noticed a payment you may not recognise. Verify your details within 24 hours to avoid suspension.</p><p class="lnk">${f("Verify my account")}</p>`,
+ w:"Check the real email address, not the name shown. \"HSBC Customer Support\" can really be 4783@hotmail.com. Don't use the link: go to the official website yourself."},
+{k:"Email",s:0,h:`<div class="from"><b>Mail Support</b><span>support@mailbox-help-desk.net</span></div><p class="subj">${f("Your mailbox is full")}</p><p>You will stop receiving emails today. ${f("Click here")} to upgrade your storage now.</p>`,
+ w:"\"Your mailbox is full\" is one of the classics. They want you to panic and act fast. Don't use the link."},
+{k:"Email",s:0,h:`<div class="from"><b>Accounts Team</b><span>accounts@invoice-dept-uk.com</span></div><p class="subj">${f("Invoice overdue")}: final notice</p><p>Please see the attached invoice and pay today to avoid further action.</p><span class="att">📎 ${f("INV_2291.zip")}</span>`,
+ w:"An overdue invoice and an attachment you didn't ask for. Don't open attachments unless you are 100% sure. Report it to the management team."},
+{k:"Text message",s:0,h:`<p class="num">+44 7700 900417</p><p class="bub">${f("Your parcel couldn't be delivered.")} ${f("Pay £1.45 postage")} to rebook: <span class="lnk">${f("parcel-redelivery-uk.co")}</span></p>`,
+ w:"A parcel you can't deliver and postage to pay. The link goes to a fake website that copies the real one. Don't reply, block the number and delete the text."},
+{k:"Text message",s:0,h:`<p class="num">PayPal</p><p class="bub">Your account has been limited. ${f("Log in here")} within 12 hours to restore access: <span class="lnk">${f("paypal-secure-check.info")}</span></p>`,
+ w:"A message from your bank or PayPal with a link. Don't rush to fix it, that's what they want. Log into your real account yourself."},
+{k:"Phone call",s:0,h:`<p class="who">Unknown number</p><p class="sub">Incoming call</p><p class="say">"Hi, it's your bank's fraud team. ${f("There's been fraud")} on your account. To protect it, ${f("download this app")} so I can help you."</p>`,
+ w:"Big red flag: they ask you to download software. Don't. Hang up and report it to the management team."},
+{k:"Phone call",s:0,h:`<p class="who">+44 20 7946 0321</p><p class="sub">Incoming call</p><p class="say">"Good news, ${f("you're owed a refund")} of £240. I just need ${f("your card details")} to send it over."</p>`,
+ w:"\"You're owed a refund\" is a classic. Never give payment or personal details to someone who called you."},
+{k:"On site",s:0,h:`<p class="sit">You find a ${f("USB stick")} in the van. You ${f("plug it in")} to see whose it is.</p>`,
+ w:"Never plug in a cable, USB drive or accessory you don't recognise. Hand it to the digital admin instead."},
+{k:"At the hotel",s:0,h:`<p class="sit">Your charger's broken, so a stranger in the hotel bar lends you ${f("a cable")} for your team phone.</p>`,
+ w:"Only use cables Everblue gave you. A lookalike charging cable can copy data from any device plugged into it."},
+{k:"Using AI",s:0,h:`<p class="sit">You ${f("paste a client's site details")} into ${f("a free AI chatbot")} to help write an email faster.</p>`,
+ w:"No company data into any app, website or AI tool without approval from the digital admin or a director. It can leave Everblue's control, and many of these tools learn from what you type."},
+{k:"Your team phone",s:0,h:`<p class="sit">You find an app that would really help your work, so you ${f("install it")} on your team phone.</p>`,
+ w:"Don't install apps yourself. A tool would really help? Ask first. Don't just start using it."},
+{k:"Passwords",s:0,h:`<p class="sit">A colleague can't log in, so you ${f("text them your password")} to borrow your account for the day.</p>`,
+ w:"Don't share passwords with colleagues, even informally. And never send passwords by message or email."},
+{k:"Passwords",s:1,h:`<p class="sit">You use ${f("a different password")} for every account and save them all in ${f("LastPass")}.</p>`,
+ w:"A strong, different password for every account, all saved in LastPass, the company password manager."},
+{k:"Your team phone",s:1,h:`<p class="sit">Your team phone ${f("locks itself")} after a minute and needs ${f("a 6-digit PIN")} to open.</p>`,
+ w:"Auto-lock and a PIN at all times. At least 4 digits."},
+{k:"Text message",s:1,h:`<p class="sit">You get a text saying your bank account is locked. You don't tap the link. You ${f("open your banking app yourself")} to check, then ${f("tell the management team")}.</p>`,
+ w:"Stop. Check. Report. You checked it yourself and reported it."},
+{k:"Phone call",s:1,h:`<p class="sit">A caller says there's a problem with your account. You ${f("hang up")} and ${f("call back on the number on the official website")}.</p>`,
+ w:"Hang up, and only call back on a number you have checked."},
+{k:"Your team phone",s:1,h:`<p class="sit">Your team phone goes missing on site. You ${f("tell the digital admin straight away")}.</p>`,
+ w:"Lost, stolen or faulty? Tell the digital admin straight away."},
+{k:"Email",s:1,h:`<p class="sit">A supplier you know emails ${f("an attachment you weren't expecting")}. You ${f("check with them another way")} before opening it.</p>`,
+ w:"Don't open unexpected attachments, even from someone you know, until you've checked."},
+{k:"Laptop",s:1,h:`<p class="sit">You're on hotel wifi and need a company system. You ${f("turn on the company VPN")} first.</p>`,
+ w:"Use the company VPN on public wifi. VPN not working? Don't work around it. Contact the digital admin."},
+{k:"Not sure?",s:1,h:`<p class="sit">An email looks a bit off, but you're not certain. You ${f("ask the management team")} before doing anything.</p>`,
+ w:"Ask if you're unsure. Nobody minds."}];
+const ROUNDS=12;
+
+let S;
+const bestKey="eb-scam-best",nameKey="eb-hazard-name";
+function best(){try{return+localStorage.getItem(bestKey)||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem(bestKey,String(v))}catch(e){}}
+function hud(){$("#stats").innerHTML=S?`<span class="chip">Message <b>${Math.min(S.i+1,ROUNDS)}/${ROUNDS}</b></span><span class="chip">Right <b>${S.right}</b></span><span class="chip">Streak <b>${S.streak}</b>${S.streak>=3?" 🔥":""}</span>`:""}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deck(){const ok=shuffle(C.filter(c=>c.s)),no=shuffle(C.filter(c=>!c.s));const n=4+Math.floor(Math.random()*2);return shuffle(ok.slice(0,n).concat(no.slice(0,ROUNDS-n)))}
+const cls={Email:"em","Text message":"sms","Phone call":"call"};
+
+function show(){const c=S.d[S.i],sc=$("#scr");sc.className="scr "+(c.h.startsWith('<p class="sit">')?"":cls[c.k]||"");
+  sc.innerHTML=`<span class="kind">${esc(c.k)}</span>${c.h}`;$("#stamp").innerHTML="";
+  $("#bGood").disabled=$("#bBad").disabled=false;S.locked=false;
+  $("#info").innerHTML=`<p class="mute">Stop. Check. Then make the call.</p>`;hud();scrollTo({top:0})}
+function answer(safe){if(!S||S.locked||S.over)return;S.locked=true;const c=S.d[S.i],ok=(safe===!!c.s);
+  if(ok){S.right++;S.streak++;S.top=Math.max(S.top,S.streak)}else{S.streak=0;S.wrong.push(c)}
+  $("#scr").classList.add("shown");if(c.s)$("#scr").classList.add("safe");
+  $("#stamp").innerHTML=`<div class="stamp ${c.s?"y":"n"}">${c.s?"SAFE":"SCAM"}</div>`;
+  $("#bGood").disabled=$("#bBad").disabled=true;
+  $("#info").innerHTML=`<p class="verdict ${ok?"y":"n"}">${ok?"Right":"Not quite"}: ${c.s?"safe":"scam or unsafe"}</p><p>${esc(c.w)}</p><p class="mute" style="font-size:14px">${c.s?"The good habit is highlighted green.":"The red flags are highlighted."}</p><button class="btn" id="nx" style="justify-self:start;min-height:46px;font-size:16px">${S.i+1<ROUNDS?"Next message":"See your score"}</button>`;
+  $("#nx").addEventListener("click",next);$("#nx").focus({preventScroll:true});hud()}
+function next(){if(!S||!S.locked)return;S.i++;if(S.i>=ROUNDS){results();return}show()}
+
+$("#bGood").addEventListener("click",()=>answer(true));
+$("#bBad").addEventListener("click",()=>answer(false));
+document.addEventListener("keydown",e=>{if(!$("#ov").hidden||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
+  if(k==="f")answer(true);else if(k==="s")answer(false);else if(k==="enter"&&S&&S.locked&&e.target.id!=="nx"){e.preventDefault();next()}});
+
+function modal(h){$("#oc").innerHTML=h;$("#ov").hidden=false;const x=$("#oc").querySelector("input,button");if(x)setTimeout(()=>x.focus(),30)}
+function close(){$("#ov").hidden=true}
+
+function intro(){const b=best();modal(`<h2 style="color:var(--org)">Scam or Safe?</h2>
+  <p>Scammers use emails, texts and phone calls to get money, passwords and company information. You'll see <b>${ROUNDS} messages and moments</b> from a working week.</p>
+  <ul class="list"><li>For each one, decide: is it a <b>scam or unsafe</b>, or is it <b>safe</b>?</li><li>Then the red flags light up, with why.</li><li>Get three in a row for a streak.</li></ul>
+  <p class="mute">This is practice. The quiz on the 06 Digital Security page is what counts towards your onboarding.</p>
+  <label class="f">Your name<input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label>
+  ${b?`<p class="mute">Your best on this device: <b>${b}</b> of ${ROUNDS}</p>`:""}
+  <button class="btn" id="go">Start</button>`);
+  try{$("#nm").value=localStorage.getItem(nameKey)||""}catch(e){}
+  $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  $("#go").addEventListener("click",start)}
+function start(){const n=($("#nm").value||"").trim().slice(0,24);try{localStorage.setItem(nameKey,n)}catch(e){}
+  S={name:n,d:deck(),i:0,right:0,streak:0,top:0,wrong:[],locked:false,over:false};close();show()}
+
+function strip(h){const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\s+/g," ").trim()}
+function results(){S.over=true;const sc=S.right,b=best(),nb=sc>b;if(nb)setBest(sc);
+  const msg=sc===ROUNDS?"Not one got past you.":sc>=10?"Sharp eye.":sc>=7?"Getting there.":"Worth another go.";
+  modal(`<h2>${S.name?esc(S.name)+", that's":"That's"} your week checked</h2><div class="big">${sc}<span style="font-size:.4em;color:var(--mute)"> / ${ROUNDS}</span></div>
+  <p class="mute">${msg} Best streak: ${S.top}.</p>
+  ${nb?`<p><b>New best on this device.</b></p>`:b?`<p class="mute">Your best: ${b}</p>`:""}
+  ${S.wrong.length?`<div><b>The ones to look at again:</b><div class="misses">${S.wrong.map(c=>`<div><b style="color:${c.s?"var(--ok)":"var(--bad)"}">${c.s?"Safe":"Scam or unsafe"}</b> <span class="mute">· ${esc(c.k)}: ${esc(strip(c.h).slice(0,90))}${strip(c.h).length>90?"…":""}</span><br>${esc(c.w)}</div>`).join("")}</div></div>`:""}
+  <div><b>The one thing to remember</b></div>
+  <div class="scs"><span><b>Stop.</b>Don't panic.</span><span><b>Check.</b>Look up the real address or number yourself.</span><span><b>Report.</b>Tell the management team.</span></div>
+  <p>Next: take the quiz on the <a href="${SHARE}" target="_blank" rel="noopener">06 Digital Security page</a>.</p>
+  <button class="btn" id="again" style="justify-self:start">Play again</button>`);
+  $("#again").addEventListener("click",intro)}
+
+S=null;hud();intro();
+}
+</script>
+</body></html>
