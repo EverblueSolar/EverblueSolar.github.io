@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spot the Hazard</title>
+<meta name="claude:search" content="A spot-the-hazard practice game set on an illustrated solar farm. Tap the hazards hidden in the scene, avoid tapping things that are fine, then answer four true-or-false questions. Plays like a spot-the-difference or hidden-object puzzle, with a score and a personal best.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly site trainer: short, plain, a bit of game spirit
+   IDEA: a laminated "spot the hazard" card from a toolbox talk, brought to life
+   PICTURE: the illustrated solar farm itself, full width, with the hazards hidden in it
+   COLOUR and TYPE: Everblue blue #0F5287 housing, orange #EF7A08 for actions and found rings; Montserrat + Source Sans 3
+   LAYOUT: slim score bar, the scene, then a card under it that explains each find */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0a1d30);--ink:light-dark(#10202f,#e9f0f6);--mute:light-dark(#4d6074,#a6b8ca);--card:light-dark(#fff,#10314f);--line:light-dark(#d5dee7,#ffffff22);--blue:#0F5287;--org:#EF7A08;--ok:#2e8a4f;--bad:#c63c32}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+header{background:var(--blue);color:#fff;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.wm{font:800 22px Montserrat,sans-serif;letter-spacing:.01em}.wm b{color:var(--org)}.wm small{font:600 15px "Source Sans 3",sans-serif;opacity:.85;margin-left:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{background:#ffffff1f;border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}.chip b{font-family:Montserrat,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:14px max(3vw,10px) 40px;display:grid;gap:14px}
+.wrap{position:relative;border-radius:14px;overflow:auto;box-shadow:0 10px 30px #0003;background:#bcd7ec}
+.wrap svg{display:block;width:100%;min-width:760px;height:auto;touch-action:manipulation;user-select:none}
+.hs{fill:transparent;cursor:pointer;outline:none}.hs:focus-visible{stroke:var(--org);stroke-width:4;stroke-dasharray:6 5}
+.ring{fill:none;stroke:var(--org);stroke-width:5;pointer-events:none}.ringn{fill:var(--org);pointer-events:none}.ringt{fill:#fff;font:800 18px Montserrat,sans-serif;text-anchor:middle;pointer-events:none}
+.miss{stroke:var(--bad);stroke-width:5;stroke-linecap:round;pointer-events:none;animation:fade 1.1s forwards}
+.pulse{fill:none;stroke:#fff;stroke-width:5;pointer-events:none;animation:pulse 1s 3}
+@keyframes fade{to{opacity:0}}@keyframes pulse{0%{opacity:1;stroke-width:8}100%{opacity:0;stroke-width:1}}
+@media (prefers-reduced-motion:reduce){.miss,.pulse{animation:none}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--org);color:#fff;font:700 16px Montserrat,sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:10px}
+.card p{margin:0}.mute{color:var(--mute)}
+.cat{justify-self:start;display:inline-block;background:var(--blue);color:#fff;font:700 13px Montserrat,sans-serif;padding:3px 10px;border-radius:6px}
+.cat.no{background:var(--bad)}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#0a1d30d9;overflow:auto}.ov[hidden]{display:none}
+.ov .card{width:min(600px,100%)}
+.list{margin:0;padding-left:20px;display:grid;gap:4px}
+.big{font:800 clamp(44px,10vw,68px)/1 Montserrat,sans-serif;color:var(--org)}
+.tf{display:grid;gap:10px}.tf .q{font-size:18px;font-weight:600}.tf .row{display:flex;gap:8px;flex-wrap:wrap}.tf .row .btn{flex:1 1 140px}
+.res li.y::marker{color:var(--ok)}.res li.n::marker{color:var(--bad)}
+label.f{display:grid;gap:4px;font-weight:600}input[type=text]{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10202ff2;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:min(92vw,520px);text-align:center;box-shadow:0 8px 20px #0006}
+a{color:inherit}
+@media(max-width:600px){.wm small{display:none}.chip{font-size:14px}}
+</style>
+</head><body>
+<header><span class="wm"><b>EVER</b>BLUE<small>Spot the Hazard · 02 Solar Farm Awareness</small></span><div class="stats" id="stats"></div></header>
+<main>
+<div class="wrap" id="wrap">
+<svg id="scene" viewBox="0 0 1200 680" role="img" aria-label="Illustrated solar farm with hidden hazards">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cbbe2"/><stop offset="1" stop-color="#dcebf5"/></linearGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fae4e"/><stop offset="1" stop-color="#5a8a33"/></linearGradient>
+<pattern id="mods" width="30" height="22" patternUnits="userSpaceOnUse"><rect width="30" height="22" fill="#1c3d70"/><rect x="1" y="1" width="28" height="20" fill="none" stroke="#7fa3cf" stroke-width="1"/><path d="M1 8H29M1 15H29M10 1V21M20 1V21" stroke="#2f5a94" stroke-width=".7"/></pattern>
+<symbol id="p" viewBox="-15 -62 30 64" overflow="visible"><rect x="-7" y="-26" width="5" height="26" rx="2" fill="#2b3440"/><rect x="2" y="-26" width="5" height="26" rx="2" fill="#2b3440"/><rect x="-10" y="-50" width="20" height="26" rx="5" fill="#EF7A08"/><rect x="-10" y="-40" width="20" height="3" fill="#f6f2c8"/><circle cy="-56" r="7" fill="#e2b48f"/><path d="M-8-58a8 7 0 0 1 16 0z" fill="#f3f3ee"/></symbol>
+</defs>
+<rect width="1200" height="680" fill="url(#sky)"/>
+<!-- birds (decoy) -->
+<path d="M230 90q10-8 20 0q10-8 20 0M290 120q8-6 16 0q8-6 16 0" stroke="#2c3e50" stroke-width="3" fill="none"/>
+<!-- fair clouds -->
+<g fill="#fff" opacity=".9"><ellipse cx="520" cy="80" rx="70" ry="22"/><ellipse cx="560" cy="68" rx="40" ry="20"/><ellipse cx="760" cy="120" rx="55" ry="16"/></g>
+<!-- storm -->
+<g><ellipse cx="1040" cy="80" rx="110" ry="40" fill="#5b6370"/><ellipse cx="990" cy="60" rx="60" ry="32" fill="#6b7380"/><ellipse cx="1090" cy="62" rx="55" ry="30" fill="#4c5360"/><path d="M1035 110l-22 42h20l-14 38 38-52h-21l16-28z" fill="#ffd84a"/><path d="M960 125l-8 20M990 130l-8 20M1080 125l-8 20M1110 118l-8 20" stroke="#7f9cb8" stroke-width="3"/></g>
+<!-- hills -->
+<path d="M0 270Q200 210 420 250T860 235T1200 250V320H0Z" fill="#9cc275"/>
+<rect y="300" width="1200" height="380" fill="url(#grass)"/>
+<!-- tree outside the fence (decoy) -->
+<rect x="895" y="240" width="10" height="48" fill="#5b4330"/><circle cx="900" cy="232" r="26" fill="#3f6e2f"/><circle cx="884" cy="246" r="16" fill="#4b7d35"/>
+<!-- back fence with open gate -->
+<g stroke="#6e7780" stroke-width="2"><path d="M0 296H200M262 296H1200M0 312H200M262 312H1200"/></g>
+<g fill="#7a5a3a" id="posts"></g>
+<rect x="196" y="286" width="7" height="34" fill="#8e979f"/><rect x="258" y="286" width="7" height="34" fill="#8e979f"/>
+<g stroke="#b9c0c6" stroke-width="4"><path d="M262 292L300 330M262 304L298 342M262 316L294 350"/></g>
+<path d="M205 320L180 300H270L262 320Z" fill="#cbbf9f" opacity=".7"/>
+<!-- sign (decoy) -->
+<rect x="503" y="270" width="5" height="40" fill="#7a5a3a"/><rect x="560" y="270" width="5" height="40" fill="#7a5a3a"/><rect x="494" y="262" width="80" height="34" rx="3" fill="#0F5287"/><rect x="494" y="262" width="80" height="5" fill="#EF7A08"/><text x="534" y="285" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="12" text-anchor="middle">EVERBLUE</text>
+<!-- CCTV (decoy) -->
+<rect x="737" y="235" width="6" height="90" fill="#b9c0c6"/><rect x="728" y="230" width="26" height="12" rx="3" fill="#f2f2ee"/><rect x="744" y="233" width="8" height="6" fill="#2b2f33"/>
+<!-- building with a person on the roof (height) -->
+<rect x="30" y="330" width="125" height="80" fill="#7f8b74"/><rect x="24" y="322" width="137" height="10" fill="#454b52"/><rect x="60" y="365" width="24" height="45" fill="#2b2f33"/><rect x="100" y="352" width="36" height="22" fill="#2c3b4a"/>
+<g stroke="#c9ced4" stroke-width="4"><path d="M162 410L172 318M182 410L190 318"/><path d="M164 395H183M166 375H185M168 355H187M170 335H189" stroke-width="3"/></g>
+<use href="#p" x="105" y="322" width="30" height="64" transform="translate(-15 -62)"/>
+<!-- row 1 (far) -->
+<g><path d="M300 338H1080L1092 370H312Z" fill="url(#mods)"/><path d="M312 370H1092V374H312Z" fill="#b9c0c6"/><g id="legs1"></g></g>
+<!-- lone worker at far end -->
+<use href="#p" x="1123" y="378" width="16" height="34" transform="translate(-8 -33)"/>
+<!-- row 2 -->
+<g><path d="M330 418H1120L1136 466H346Z" fill="url(#mods)"/><path d="M346 466H1136V471H346Z" fill="#b9c0c6"/><g id="legs2"></g></g>
+<!-- hanging cable -->
+<path d="M476 471C474 492 470 504 486 512S520 512 530 506" stroke="#16181a" stroke-width="5" fill="none"/><circle cx="530" cy="506" r="3" fill="#16181a"/>
+<!-- row 3 (near) -->
+<g><path d="M380 512H1160L1180 580H400Z" fill="url(#mods)"/><path d="M400 580H1180V586H400Z" fill="#b9c0c6"/><g id="legs3"></g></g>
+<!-- cracked module -->
+<g stroke="#f4f8ff" stroke-width="2" fill="none"><path d="M712 540l-14-12M712 540l18-10M712 540l-6 18M712 540l20 12M712 540l-22 6M712 540l6-16"/></g>
+<!-- truck -->
+<g><rect x="40" y="565" width="170" height="70" rx="6" fill="#f2f2ee"/><rect x="210" y="585" width="78" height="50" rx="8" fill="#f2f2ee"/><rect x="230" y="592" width="48" height="20" rx="3" fill="#2c3b4a"/><rect x="56" y="582" width="110" height="22" fill="#0F5287"/><text x="111" y="598" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="14" text-anchor="middle">EVERBLUE</text><circle cx="85" cy="640" r="18" fill="#16181a"/><circle cx="85" cy="640" r="7" fill="#8e979f"/><circle cx="245" cy="640" r="18" fill="#16181a"/><circle cx="245" cy="640" r="7" fill="#8e979f"/></g>
+<!-- leaking fuel can -->
+<ellipse cx="350" cy="660" rx="44" ry="9" fill="#3b3a36" opacity=".75"/><ellipse cx="358" cy="659" rx="22" ry="4" fill="#7b5fa8" opacity=".55"/><rect x="314" y="618" width="34" height="40" rx="4" fill="#c8312b"/><rect x="322" y="610" width="14" height="10" fill="#8a1f1a"/><path d="M348 640q8 4 10 16" stroke="#3b3a36" stroke-width="4" fill="none"/>
+<!-- rutted, waterlogged ground -->
+<path d="M560 612Q650 600 760 612T800 660Q700 676 590 666Q540 650 560 612Z" fill="#6d5236"/><g stroke="#4a3622" stroke-width="6" stroke-linecap="round"><path d="M585 628Q680 618 770 630M580 650Q680 640 780 652"/></g><ellipse cx="690" cy="640" rx="46" ry="10" fill="#7f9fb6" opacity=".9"/>
+<!-- lifting alone -->
+<g><use href="#p" x="1100" y="664" width="30" height="64" transform="translate(-15 -62)"/><rect x="1080" y="612" width="58" height="30" rx="6" fill="#33393f"/><path d="M1146 604l8-8M1150 616l10-3M1072 604l-8-8" stroke="#c63c32" stroke-width="3"/></g>
+<g id="hits"></g><g id="marks"></g>
+</svg>
+</div>
+<div class="bar"><button class="btn alt" id="hint">Hint (−50)</button><button class="btn alt" id="done">I've found them all</button><span class="mute" id="tip">Tap anything that's a hazard. Tapping things that are fine costs points.</span></div>
+<section class="card" id="info" aria-live="polite"><p class="mute">Your finds show up here, with why each one matters.</p></section>
+</main>
+
+<section class="ov" id="ov" role="dialog" aria-modal="true"><div class="card" id="oc"></div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NS="http://www.w3.org/2000/svg";
+const SHARE="https://everblue-solar-ltd.systemhub.com/trainings/fd7b87ba-5bff-4a11-bc54-7690345665bd/cCUtG7riGki";
+
+/* Hazards, worded from the live page "02. Solar Farm Awareness and Safety" (read 9 Dec 2026) */
+const HZ=[
+{id:"cable",x:495,y:495,r:34,t:"Damaged cable hanging under the modules",c:"Electrical hazards and cabling",w:"A solar farm is a live electrical site, not just a field of panels. The modules carry DC voltage whenever there's daylight, whether or not anyone's working on them. Keep clear of damaged cabling."},
+{id:"crack",x:712,y:542,r:32,t:"Cracked module (panel)",c:"Electrical hazards and cabling",w:"A damaged module is still live in daylight. Treat it as an electrical hazard, not just broken glass."},
+{id:"height",x:130,y:330,r:46,t:"Someone up on the building roof",c:"Working at height",w:"Rare on our sites, but some site configurations need it. Working at Height has its own policy, which you sign off in the Policies and Sign-Off Checklist module."},
+{id:"lift",x:1135,y:625,r:50,t:"Lifting a heavy load alone",c:"Manual handling",w:"Moving equipment and machinery parts is part of every visit. Manual Handling has its own policy, signed off in the Policies and Sign-Off Checklist module."},
+{id:"lone",x:1123,y:362,r:26,t:"Working on their own, far from the team",c:"Lone working",w:"When you're not paired up, we have measures in place to keep you safe. You'll learn them later in the track."},
+{id:"ground",x:680,y:640,r:58,t:"Rutted, waterlogged ground",c:"Ground conditions",w:"Ground varies a lot from site to site. Some sites are flat and dry, some are steep, wet or uneven, and it changes what's safe to do."},
+{id:"storm",x:1040,y:100,r:80,t:"A storm rolling in",c:"Weather conditions",w:"Weather changes what's safe to do. Keep an eye on it through the day."},
+{id:"fuel",x:340,y:640,r:40,t:"Leaking fuel can",c:"Hazardous substances",w:"Fuel, oils and the products we spray are hazardous substances. You'll cover them properly in the next module, 02.1 COSHH."},
+{id:"gate",x:240,y:310,r:38,t:"Site gate left open",c:"Site access",w:"Solar farms are fenced and access is controlled. A gate left open breaks that."}];
+const DC=[
+{x:534,y:282,r:36,t:"The site sign. Nothing wrong here."},
+{x:740,y:262,r:28,t:"A CCTV camera. It's part of the site, not a hazard."},
+{x:900,y:250,r:34,t:"A tree outside the fence, nowhere near the work."},
+{x:275,y:105,r:46,t:"Birds. Not a hazard."},
+{x:700,y:354,r:40,t:"Clean, undamaged modules. Still live in daylight, but nothing out of place."},
+{x:900,y:442,r:40,t:"Clean, undamaged modules. Still live in daylight, but nothing out of place."},
+{x:150,y:600,r:60,t:"Your team's truck, parked up. Nothing wrong with it."}];
+const TF=[
+{q:"You only need a site induction before your first ever site visit.",a:false,w:"Get inducted onto a site before every visit, not just your first ever site."},
+{q:"The modules only carry voltage while someone is working on them.",a:false,w:"The modules carry DC voltage whenever there's daylight, whether or not anyone's working on them."},
+{q:"Near misses get reported on the Everblue App, not just incidents.",a:true,w:"Report incidents on the Everblue App, near misses included."},
+{q:"The steps for reporting an incident are in the Site Systems Index.",a:true,w:"They're in the Site Systems Index, so you're not learning them for the first time under pressure."}];
+
+/* scenery: posts and legs */
+{let h="";for(let x=0;x<1200;x+=40)if(x<196||x>266)h+=`<rect x="${x}" y="288" width="5" height="30"/>`;$("#posts").innerHTML=h;
+ const legs=(id,x0,x1,y,len)=>{let s="";for(let x=x0;x<=x1;x+=52)s+=`<rect x="${x}" y="${y}" width="4" height="${len}" fill="#9aa2a9"/>`;$("#"+id).innerHTML=s};
+ legs("legs1",318,1090,374,8);legs("legs2",352,1132,471,12);legs("legs3",408,1176,586,16)}
+
+let S,info=$("#info");
+function best(){try{return+localStorage.getItem("eb-hazard-best")||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem("eb-hazard-best",String(v))}catch(e){}}
+const MAX=HZ.length*100+TF.length*50;
+function clock(){const s=Math.floor(((S.t1||Date.now())-S.t0)/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function hud(){$("#stats").innerHTML=`<span class="chip">Found <b>${Object.keys(S.found).length}/${HZ.length}</b></span><span class="chip">Score <b>${Math.max(0,S.pts)}</b></span><span class="chip" id="clk">${clock()}</span>`}
+function toast(m){const o=document.createElement("div");o.className="toast";o.setAttribute("role","status");o.textContent=m;document.body.appendChild(o);setTimeout(()=>o.remove(),3200)}
+function el(tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);return e}
+
+function build(){const g=$("#hits");g.innerHTML="";$("#marks").innerHTML="";
+  const bg=el("rect",{width:1200,height:680,class:"hs","data-k":"bg"});bg.setAttribute("tabindex","-1");g.appendChild(bg);
+  DC.forEach((d,i)=>g.appendChild(el("circle",{cx:d.x,cy:d.y,r:d.r,class:"hs","data-k":"d"+i,role:"button",tabindex:0,"aria-label":"Something on site"})));
+  HZ.forEach(h=>g.appendChild(el("circle",{cx:h.x,cy:h.y,r:h.r,class:"hs","data-k":h.id,role:"button",tabindex:0,"aria-label":"Something on site"})))}
+
+function svgPt(e){const s=$("#scene"),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())}
+function miss(x,y){const m=el("path",{d:`M${x-12} ${y-12}L${x+12} ${y+12}M${x+12} ${y-12}L${x-12} ${y+12}`,class:"miss"});$("#marks").appendChild(m);setTimeout(()=>m.remove(),1200)}
+function tap(k,e){if(!S||S.over)return;
+  const h=HZ.find(x=>x.id===k);
+  if(h){if(S.found[k]){showFind(h);return}S.found[k]=Object.keys(S.found).length+1;S.pts+=100;
+    const n=S.found[k];$("#marks").append(el("circle",{cx:h.x,cy:h.y,r:h.r,class:"ring"}));
+    const bx=h.x+h.r*.7,by=h.y-h.r*.7;$("#marks").append(el("circle",{cx:bx,cy:by,r:14,class:"ringn"}));const t=el("text",{x:bx,y:by+6,class:"ringt"});t.textContent=n;$("#marks").append(t);
+    showFind(h);hud();if(n===HZ.length)setTimeout(quiz,900);return}
+  S.pts-=20;S.wrong++;hud();
+  const p=e&&e.clientX!==undefined&&e.clientX!==0?svgPt(e):null;
+  if(k[0]==="d"){const d=DC[+k.slice(1)];miss(p?p.x:d.x,p?p.y:d.y);info.innerHTML=`<span class="cat no">Not a hazard · −20</span><p>${esc(d.t)}</p>`}
+  else if(p){miss(p.x,p.y);toast("Nothing there. −20")}}
+function showFind(h){info.innerHTML=`<span class="cat">${esc(h.c)}</span><h3>${esc(h.t)}</h3><p>${esc(h.w)}</p>`}
+
+$("#scene").addEventListener("click",e=>{const t=e.target.closest(".hs");if(t)tap(t.dataset.k,e)});
+$("#scene").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("hs")){e.preventDefault();tap(e.target.dataset.k,null)}});
+$("#hint").addEventListener("click",()=>{if(!S||S.over)return;const left=HZ.filter(h=>!S.found[h.id]);if(!left.length)return;const h=left[Math.floor(Math.random()*left.length)];
+  S.pts-=50;S.hints++;hud();const c=el("circle",{cx:h.x,cy:h.y,r:h.r+10,class:"pulse"});$("#marks").appendChild(c);setTimeout(()=>c.remove(),3100);
+  const wrap=$("#wrap");if(wrap.scrollWidth>wrap.clientWidth)wrap.scrollTo({left:h.x/1200*wrap.scrollWidth-wrap.clientWidth/2,behavior:"smooth"})});
+$("#done").addEventListener("click",()=>{if(!S||S.over)return;const left=HZ.length-Object.keys(S.found).length;
+  if(left&&!S.armed){S.armed=true;$("#done").textContent=`Finish anyway (${left} left)`;toast(`There ${left>1?"are":"is"} still ${left} hazard${left>1?"s":""} to find.`);return}quiz()});
+
+function modal(h){$("#oc").innerHTML=h;$("#ov").hidden=false;const f=$("#oc").querySelector("input,button");if(f)setTimeout(()=>f.focus(),30)}
+function close(){$("#ov").hidden=true}
+
+function intro(){const b=best();modal(`<h2 style="color:var(--org)">Spot the Hazard</h2>
+  <p>You've just arrived on a solar farm. <b>${HZ.length} hazards</b> are hidden in the scene. Tap each one you spot, and read why it matters.</p>
+  <ul class="list"><li>Every hazard you find: <b>+100</b></li><li>Tapping something that's fine: <b>−20</b></li><li>A hint: <b>−50</b></li><li>Then four quick true or false questions: <b>+50</b> each</li></ul>
+  <p class="mute">This is practice. The quiz on the 02 Solar Farm Awareness page is what counts towards your onboarding.</p>
+  <label class="f">Your name<input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label>
+  ${b?`<p class="mute">Your best on this device: <b>${b}</b> of ${MAX}</p>`:""}
+  <button class="btn" id="go">Start</button>`);
+  try{$("#nm").value=localStorage.getItem("eb-hazard-name")||""}catch(e){}
+  $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  $("#go").addEventListener("click",start)}
+function start(){const n=($("#nm").value||"").trim().slice(0,24);try{localStorage.setItem("eb-hazard-name",n)}catch(e){}
+  S={name:n,found:{},pts:0,wrong:0,hints:0,t0:Date.now(),over:false,armed:false,ans:[]};
+  build();close();hud();$("#done").textContent="I've found them all";info.innerHTML=`<p class="mute">Your finds show up here, with why each one matters.</p>`}
+
+function quiz(){S.over=true;S.t1=Date.now();ask(0)}
+function ask(i){if(i>=TF.length){results();return}const q=TF[i];
+  modal(`<p class="mute">Question ${i+1} of ${TF.length} · true or false?</p><div class="tf"><p class="q">${esc(q.q)}</p><div class="row"><button class="btn" data-v="1">True</button><button class="btn" data-v="0">False</button></div></div>`);
+  $("#oc").querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>{const right=(b.dataset.v==="1")===q.a;S.ans.push(right);if(right)S.pts+=50;
+    modal(`<p class="mute">Question ${i+1} of ${TF.length}</p><h2 style="color:${right?"var(--ok)":"var(--bad)"}">${right?"Right":"Not quite"}: it's ${q.a?"true":"false"}</h2><p>${esc(q.w)}</p><button class="btn" id="nx">${i+1<TF.length?"Next question":"See your score"}</button>`);
+    $("#nx").addEventListener("click",()=>ask(i+1))}))}
+function results(){const sc=Math.max(0,S.pts),b=best(),nb=sc>b;if(nb)setBest(sc);hud();
+  const missed=HZ.filter(h=>!S.found[h.id]);
+  modal(`<h2>${S.name?esc(S.name)+", that's":"That's"} your site walk done</h2><div class="big">${sc}<span style="font-size:.4em;color:var(--mute)"> / ${MAX}</span></div>
+  <p class="mute">${Object.keys(S.found).length} of ${HZ.length} hazards · ${S.ans.filter(Boolean).length} of ${TF.length} questions right · ${S.wrong} wrong tap${S.wrong===1?"":"s"} · ${S.hints} hint${S.hints===1?"":"s"} · ${clock()}</p>
+  ${nb?`<p><b>New best on this device.</b></p>`:b?`<p class="mute">Your best: ${b}</p>`:""}
+  ${missed.length?`<div><b>You walked past:</b><ul class="list res">${missed.map(h=>`<li class="n">${esc(h.t)} <span class="mute">(${esc(h.c)})</span></li>`).join("")}</ul></div>`:`<p>You found every hazard.</p>`}
+  <p>Next: take the quiz on the <a href="${SHARE}" target="_blank" rel="noopener">02 Solar Farm Awareness page</a>.</p>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="again">Play again</button><button class="btn alt" id="look">Look at the scene</button></div>`);
+  $("#again").addEventListener("click",intro);
+  $("#look").addEventListener("click",()=>{close();HZ.filter(h=>!S.found[h.id]).forEach(h=>$("#marks").append(el("circle",{cx:h.x,cy:h.y,r:h.r,class:"ring",style:"stroke:#fff;stroke-dasharray:8 6"})));info.innerHTML=`<p>Dashed white rings show the hazards you missed. Tap any ring to read about it, or <button class="btn alt" id="again2" style="min-height:40px;padding:6px 14px">play again</button>.</p>`;$("#again2").addEventListener("click",intro)})}
+/* after the game, rings stay tappable for reading */
+$("#scene").addEventListener("click",e=>{if(!S||!S.over)return;const t=e.target.closest(".hs");if(!t)return;const h=HZ.find(x=>x.id===t.dataset.k);if(h)showFind(h)});
+
+setInterval(()=>{if(S&&!S.over){const c=$("#clk");if(c)c.textContent=clock()}},1000);
+S={found:{},pts:0,t0:Date.now(),over:true};build();hud();intro();
+}
+</script>
+</body></html>
