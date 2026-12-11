@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Good Shot or Bad Shot?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly site trainer: short, plain, a bit of game spirit
+   IDEA: flicking through the photo guide's tick-and-cross slides, but you make the call
+   PICTURE: real Everblue site photos from the two photograph guides on the 08 page
+   COLOUR and TYPE: Everblue blue #0F5287 housing, orange #EF7A08 for actions; green/red for good/bad; Montserrat + Source Sans 3
+   LAYOUT: slim score bar, one big photo, two big buttons, then the reason */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0a1d30);--ink:light-dark(#10202f,#e9f0f6);--mute:light-dark(#4d6074,#a6b8ca);--card:light-dark(#fff,#10314f);--line:light-dark(#d5dee7,#ffffff22);--blue:#0F5287;--org:#EF7A08;--ok:#2e8a4f;--bad:#c63c32}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+header{background:var(--blue);color:#fff;padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.wm{font:800 22px Montserrat,sans-serif;letter-spacing:.01em}.wm b{color:var(--org)}.wm small{font:600 15px "Source Sans 3",sans-serif;opacity:.85;margin-left:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{background:#ffffff1f;border-radius:999px;padding:4px 12px;font-size:15px;white-space:nowrap}.chip b{font-family:Montserrat,sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px max(3vw,10px) 40px;display:grid;gap:12px}
+.tag{justify-self:start;background:var(--blue);color:#fff;font:700 14px Montserrat,sans-serif;padding:4px 12px;border-radius:6px}
+.photo{position:relative;aspect-ratio:4/3;max-height:52vh;width:100%;border-radius:14px;overflow:hidden;background:#0b1a29;box-shadow:0 10px 30px #0003}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.stamp{position:absolute;right:14px;top:14px;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:800 46px/1 Montserrat,sans-serif;color:#fff;box-shadow:0 6px 18px #0006;animation:pop .25s ease-out}
+.stamp.y{background:var(--ok)}.stamp.n{background:var(--bad)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:56px;padding:10px 18px;border-radius:12px;border:0;background:var(--org);color:#fff;font:700 18px Montserrat,sans-serif;cursor:pointer}
+.btn.good{background:var(--ok)}.btn.badb{background:var(--bad)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);min-height:46px;font-size:16px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);display:grid;gap:10px}
+.card p{margin:0}.mute{color:var(--mute)}
+.verdict{font:800 22px Montserrat,sans-serif}.verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#0a1d30d9;overflow:auto}.ov[hidden]{display:none}
+.ov .card{width:min(620px,100%)}
+.list{margin:0;padding-left:20px;display:grid;gap:4px}
+.big{font:800 clamp(44px,10vw,68px)/1 Montserrat,sans-serif;color:var(--org)}
+label.f{display:grid;gap:4px;font-weight:600}input[type=text]{min-height:46px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.miss{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}
+.miss img{width:110px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#0b1a29}
+.misses{display:grid;gap:12px;max-height:46vh;overflow:auto;padding-right:4px}
+.keys{font-size:14px}
+kbd{font:600 13px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+a{color:inherit}
+@media(max-width:600px){.wm small{display:none}.chip{font-size:14px}.stamp{width:64px;height:64px;font-size:34px}.keys{display:none}}
+</style>
+</head><body>
+<header><span class="wm"><b>EVER</b>BLUE<small>Good Shot or Bad Shot? · 08 Photography</small></span><div class="stats" id="stats"></div></header>
+<main>
+<span class="tag" id="tag">&nbsp;</span>
+<div class="photo"><img id="pic" alt=""><div id="stamp"></div></div>
+<div class="choose"><button class="btn good" id="bGood">✓ Good shot</button><button class="btn badb" id="bBad">✗ Bad shot</button></div>
+<div class="card" id="info" aria-live="polite"><p class="mute">Would this photo go in the client report? Make the call.</p></div>
+<p class="mute keys">Keyboard: <kbd>G</kbd> good, <kbd>B</kbd> bad, <kbd>Enter</kbd> next.</p>
+</main>
+<div class="ov" id="ov" hidden><div class="card" id="oc" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SHARE="https://everblue-solar-ltd.systemhub.com/trainings/cb04ee38-3f9f-4764-bcf8-ac3bae9619d7/9QYVeEqBxKu";
+
+/* Photos and verdicts from the two photograph guides attached to "08. Photography"
+   (Photograph Training Module Cleaning, Photograph Training Grounds Maintenance). Reasons worded from those guides and the 08 page. */
+const P=[
+{f:"c-landscape",g:1,t:"Pre or post photo · Module cleaning",w:"Landscape, and the frame at the bottom of the panel is in shot. Every photo, every time."},
+{f:"c-portrait",g:0,t:"Pre or post photo · Module cleaning",w:"Portrait mode. Every photo is landscape, never portrait."},
+{f:"c-frame-visible",g:1,t:"Pre or post photo · Module cleaning",w:"The frame at the bottom of the panel is visible, so we can see the build up of dirt."},
+{f:"c-frame-hidden",g:0,t:"Pre or post photo · Module cleaning",w:"The frame at the bottom of the panel isn't in the photo, so you can't see the build up of dirt. Angle is key."},
+{f:"c-closeup-only",g:0,t:"Pre photo · your only shot of this area",w:"A close up on its own isn't an accurate picture of the soiling across the site. Use a mix: whole row, the grid and close ups."},
+{f:"c-angle-good",g:1,t:"Pre or post photo · Module cleaning",w:"Good angle. The bottom frame is in shot, and it's more panel, less background."},
+{f:"c-angle-bad",g:0,t:"Pre or post photo · Module cleaning",w:"Wrong angle. Glare across the surface and no bottom frame, so you can't see the dirt."},
+{f:"c-dusk",g:1,t:"Pre or post photo · taken at dusk",w:"The light works here. The panels and the bottom frame are clear."},
+{f:"c-dawn-good",g:1,t:"Pre or post photo · taken at dawn",w:"Clear light, and the panels and frame are easy to read."},
+{f:"c-dawn-frost",g:0,t:"Pre or post photo · taken at dawn",w:"Frost or dew covers the panels, so the photo doesn't show the real soiling. Think about the time of day: the light changes how clear the photo is."},
+{f:"c-weather-good",g:1,t:"Pre or post photo · Module cleaning",w:"No shadow, no glare. The surface of the panels is clear."},
+{f:"c-weather-cloud",g:0,t:"Pre or post photo · Module cleaning",w:"Cloud reflections across the panels hide the surface. Avoid sun glare and cloud where you can."},
+{f:"c-ground-good",g:1,t:"Pre or post photo · Module cleaning",w:"The camera position suits the ground level, and the bottom frame is visible all down the row."},
+{f:"c-ground-low",g:0,t:"Pre or post photo · Module cleaning",w:"Long grass hides the bottom frame. Adjust your camera position to match the ground level, if it's safe."},
+{f:"c-evening-machine",g:0,t:"Pre or post photo · Module cleaning",w:"Machinery in the shot, and the light is going. Keep machinery out of your pre and post photos."},
+{f:"c-during-jets",g:1,t:"During photo · Module cleaning",w:"The brush on the panel, the water jets showing, and a before and after in the same shot. Ideal."},
+{f:"g-mow-good",g:1,t:"During photo · Mowing",w:"The flail in shot, with a strip of cut grass next to uncut grass."},
+{f:"g-cab",g:0,t:"During photo · Mowing",w:"Taken from inside the tractor cab. Don't, unless you're asked to."},
+{f:"g-halfcut",g:0,t:"During photo · Mowing",w:"Half cut ground with no machinery. A during photo for mowing should show the flail."},
+{f:"g-spray-good",g:1,t:"During photo · Spraying",w:"The sprayer in shot, working the row. That's the focus for a spraying during photo."},
+{f:"g-trailer",g:0,t:"During photo · Spraying",w:"The tractor on the trailer. Don't take photos of this."},
+{f:"g-setup",g:0,t:"During photo · Spraying",w:"The tractor and sprayer set up. Don't take photos of this. Show the sprayer at work instead."},
+{f:"g-tractor-pre",g:0,t:"Pre or post photo · Mowing",w:"The tractor is in the shot. Don't include tractors in your pre and post photos."}];
+const ROUNDS=15;
+P.forEach(p=>{const i=new Image();i.src="img/"+p.f+".jpg"});
+
+let S;
+const bestKey="eb-photo-best",nameKey="eb-hazard-name";
+function best(){try{return+localStorage.getItem(bestKey)||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem(bestKey,String(v))}catch(e){}}
+function hud(){$("#stats").innerHTML=S?`<span class="chip">Photo <b>${Math.min(S.i+1,ROUNDS)}/${ROUNDS}</b></span><span class="chip">Right <b>${S.right}</b></span><span class="chip">Streak <b>${S.streak}</b>${S.streak>=3?" 🔥":""}</span>`:""}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function deck(){const good=shuffle(P.filter(p=>p.g)),bad=shuffle(P.filter(p=>!p.g));const ng=6+Math.floor(Math.random()*2);return shuffle(good.slice(0,ng).concat(bad.slice(0,ROUNDS-ng)))}
+
+function show(){const p=S.d[S.i];$("#pic").src="img/"+p.f+".jpg";$("#pic").alt="Site photo "+(S.i+1)+" of "+ROUNDS;$("#tag").textContent=p.t;$("#stamp").innerHTML="";
+  $("#bGood").disabled=$("#bBad").disabled=false;S.locked=false;
+  $("#info").innerHTML=`<p class="mute">Would this photo go in the client report? Make the call.</p>`;hud();scrollTo({top:0})}
+function answer(g){if(!S||S.locked||S.over)return;S.locked=true;const p=S.d[S.i],ok=(g===!!p.g);
+  if(ok){S.right++;S.streak++;S.top=Math.max(S.top,S.streak)}else{S.streak=0;S.wrong.push(p)}
+  $("#stamp").innerHTML=`<div class="stamp ${p.g?"y":"n"}">${p.g?"✓":"✗"}</div>`;
+  $("#bGood").disabled=$("#bBad").disabled=true;
+  $("#info").innerHTML=`<p class="verdict ${ok?"y":"n"}">${ok?"Right":"Not quite"}: ${p.g?"good shot":"bad shot"}</p><p>${esc(p.w)}</p><button class="btn" id="nx" style="justify-self:start;min-height:46px;font-size:16px">${S.i+1<ROUNDS?"Next photo":"See your score"}</button>`;
+  $("#nx").addEventListener("click",next);$("#nx").focus();hud()}
+function next(){if(!S||!S.locked)return;S.i++;if(S.i>=ROUNDS){results();return}show()}
+
+$("#bGood").addEventListener("click",()=>answer(true));
+$("#bBad").addEventListener("click",()=>answer(false));
+document.addEventListener("keydown",e=>{if(!$("#ov").hidden||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();
+  if(k==="g")answer(true);else if(k==="b")answer(false);else if(k==="enter"&&S&&S.locked&&e.target.id!=="nx"){e.preventDefault();next()}});
+
+function modal(h){$("#oc").innerHTML=h;$("#ov").hidden=false;const f=$("#oc").querySelector("input,button");if(f)setTimeout(()=>f.focus(),30)}
+function close(){$("#ov").hidden=true}
+
+function intro(){const b=best();modal(`<h2 style="color:var(--org)">Good Shot or Bad Shot?</h2>
+  <p>Your photos are the evidence for the client report. You'll see <b>${ROUNDS} real Everblue site photos</b>. For each one, decide: would it go in the report?</p>
+  <ul class="list"><li>Read the label above each photo first. It tells you what the photo is for.</li><li>Tap <b>✓ Good shot</b> or <b>✗ Bad shot</b>, then read why.</li><li>Get three in a row for a streak.</li></ul>
+  <p class="mute">This is practice. The quiz on the 08 Photography page is what counts towards your onboarding.</p>
+  <label class="f">Your name<input type="text" id="nm" maxlength="24" autocomplete="off" placeholder="e.g. Sam"></label>
+  ${b?`<p class="mute">Your best on this device: <b>${b}</b> of ${ROUNDS}</p>`:""}
+  <button class="btn" id="go">Start</button>`);
+  try{$("#nm").value=localStorage.getItem(nameKey)||""}catch(e){}
+  $("#nm").addEventListener("keydown",e=>{if(e.key==="Enter")$("#go").click()});
+  $("#go").addEventListener("click",start)}
+function start(){const n=($("#nm").value||"").trim().slice(0,24);try{localStorage.setItem(nameKey,n)}catch(e){}
+  S={name:n,d:deck(),i:0,right:0,streak:0,top:0,wrong:[],locked:false,over:false};close();show()}
+
+function results(){S.over=true;const sc=S.right,b=best(),nb=sc>b;if(nb)setBest(sc);
+  const msg=sc===ROUNDS?"Every call right. Client-report ready.":sc>=12?"Sharp eye.":sc>=9?"Getting there.":"Worth another go.";
+  modal(`<h2>${S.name?esc(S.name)+", that's":"That's"} your photo check done</h2><div class="big">${sc}<span style="font-size:.4em;color:var(--mute)"> / ${ROUNDS}</span></div>
+  <p class="mute">${msg} Best streak: ${S.top}.</p>
+  ${nb?`<p><b>New best on this device.</b></p>`:b?`<p class="mute">Your best: ${b}</p>`:""}
+  ${S.wrong.length?`<div><b>The ones to look at again:</b><div class="misses">${S.wrong.map(p=>`<div class="miss"><img src="img/${p.f}.jpg" alt=""><div><b style="color:${p.g?"var(--ok)":"var(--bad)"}">${p.g?"✓ Good shot":"✗ Bad shot"}</b> <span class="mute">· ${esc(p.t)}</span><br>${esc(p.w)}</div></div>`).join("")}</div></div>`:""}
+  <div><b>Top tips</b><ul class="list"><li>Use the EB Camera on your site phone.</li><li>Landscape, clear and in focus. Never portrait mode.</li><li>No zooming in. Change your position instead, and stay safe.</li><li>No machinery or tractors in pre and post photos. Don't take photos from inside vehicles.</li><li>No human shadows, avoid sun glare, and more panel, less background.</li></ul></div>
+  <p>Next: take the quiz on the <a href="${SHARE}" target="_blank" rel="noopener">08 Photography page</a>.</p>
+  <button class="btn" id="again" style="justify-self:start">Play again</button>`);
+  $("#again").addEventListener("click",intro)}
+
+S=null;hud();intro();
+}
+</script>
+</body></html>
